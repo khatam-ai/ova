@@ -1,0 +1,22 @@
+schema: spec-driven
+
+context: |
+  Language: en
+  All artifacts must be written in en.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  This repo is a programming library. Language and purpose are not chosen yet.
+  Do not invent them. The portable agent harness is AGENTS.md.
+  One OpenSpec change is one unit of work. Archive only after Review passes.
+skillsScope: project
+
+rules:
+  proposal:
+    - State what is out of scope
+    - Do not pick a library language or product purpose unless this change is explicitly that decision
+  specs:
+    - Requirements use SHALL/MUST and name an observable check
+  design:
+    - Name the data shape before the API
+  tasks:
+    - Each task ends with a check that can be run
+    - No drive-by refactors
