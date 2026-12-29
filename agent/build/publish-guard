@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Decide whether a ref may publish to the registry."""
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+TAG = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+$")
+
+
+def published_tags(path):
+    file = Path(path)
+    if not file.is_file():
+        return set()
+    return {line.strip() for line in file.read_text(encoding="utf-8").splitlines() if line.strip()}
+
+
+def refuse():
+    print("publish: no")
+    print("version: none")
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--ref", required=True)
+    parser.add_argument("--sha", required=True)
+    parser.add_argument("--published", required=True)
+    args = parser.parse_args()
+    ref = args.ref
+
+    if ref.startswith("refs/pull/"):
+        return refuse()
+    if ref == "refs/heads/nightly":
+        print("publish: yes")
+        print(f"version: 0.0.0-nightly.{args.sha}")
+        return 0
+    if ref.startswith("refs/heads/"):
+        return refuse()
+    if ref.startswith("refs/tags/"):
+        tag = ref.removeprefix("refs/tags/")
+        if TAG.fullmatch(tag) is None:
+            return refuse()
+        if tag in published_tags(args.published):
+            print("already published", file=sys.stderr)
+            return 1
+        print("publish: yes")
+        print(f"version: {tag}")
+        return 0
+    return refuse()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

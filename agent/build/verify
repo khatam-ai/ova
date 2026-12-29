@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Print a build plan. Does not run a container."""
+
+import argparse
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+FIELDS = ("image", "cache", "command", "format", "analyze")
+REQUIRED = ("image", "command", "format", "analyze")
+
+
+def load_pin(path):
+    data = {key: "" for key in FIELDS}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.lstrip().startswith("#") or ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        data[key.strip()] = value.strip()
+    if not data["cache"]:
+        data["cache"] = ".blood-cache"
+    return data
+
+
+def library_dirs():
+    text = (REPO / "deliberations" / "libraries.md").read_text(encoding="utf-8")
+    found = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("- Directory:"):
+            continue
+        name = stripped.split("`", 2)[1].strip("/")
+        if name != "ova-docs":
+            found.append(name)
+    return found
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--print-plan", action="store_true")
+    parser.add_argument("--root", default=str(REPO))
+    parser.add_argument("--pin", default=str(REPO / "agent" / "build" / "toolchain.yaml"))
+    args = parser.parse_args()
+    if not args.print_plan:
+        print("need --print-plan", file=sys.stdout)
+        return 2
+
+    pin = load_pin(args.pin)
+    for key in REQUIRED:
+        if not pin[key]:
+            print(key)
+            return 1
+
+    root = Path(args.root)
+    lines = [
+        f"image: {pin['image']}",
+        f"cache: {pin['cache']}",
+        "delete-cache: no",
+    ]
+    for name in library_dirs():
+        if (root / name).is_dir():
+            lines.append(f"package: {name}")
+    for name in library_dirs():
+        examples = root / f"{name}-examples"
+        if not examples.is_dir():
+            continue
+        for child in sorted(path for path in examples.iterdir() if path.is_dir()):
+            lines.append(f"program: {child.name}")
+    lines.append("depends: none")
+    print("\n".join(lines))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
