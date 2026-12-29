@@ -4,15 +4,17 @@ context: |
   Language: en
   All artifacts must be written in en.
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
-  This repo is a programming library. Language and purpose are not chosen yet.
-  Do not invent them. The portable agent harness is AGENTS.md.
+  Ova is an opinionated actor toolkit for the Blood language, modeled on Akka.
+  See deliberations/README.md.
+  Do not invent Blood's runtime, package names, or layout.
+  The portable agent harness is AGENTS.md.
   One OpenSpec change is one unit of work. Archive only after Review passes.
 skillsScope: project
 
 rules:
   proposal:
     - State what is out of scope
-    - Do not pick a library language or product purpose unless this change is explicitly that decision
+    - Do not invent Blood runtime ownership. Package names and layout stay in agent/standards/
   specs:
     - Requirements use SHALL/MUST and name an observable check
   design:

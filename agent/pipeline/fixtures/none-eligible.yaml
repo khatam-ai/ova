@@ -1,0 +1,13 @@
+items:
+  - id: ova-core
+    kind: header
+  - id: unresolved
+    kind: unresolved
+  - id: paid-telemetry
+    kind: exclusion
+    labels: [wontfix]
+state:
+  ticket: null
+  change: null
+  stage: waiting
+  verdict: null

@@ -1,6 +1,6 @@
 # ova
 
-Programming library. Language and purpose are not chosen yet.
+Opinionated actor toolkit for the Blood language, modeled on Akka. See `deliberations/README.md`. Do not invent Blood's runtime, package names, or layout.
 
 The agent setup lives in this repo so a clone is enough. Pi Roam reads it. The pi CLI extensions (caveman toggle, herdr, `pi install`) are not part of the setup: they do not run in Pi Roam and they do not travel with the clone.
 
@@ -8,8 +8,8 @@ The agent setup lives in this repo so a clone is enough. Pi Roam reads it. The p
 
 1. From this folder, run `./setup`. It checks the harness and installs OpenSpec 2.4.2 if `openspec` is missing. `./setup --check` does not install.
 2. Open this folder as a Pi Roam project.
-3. Start three sessions and send `/spec`, `/implement`, and `/review`. The templates are in `.pi/prompts/`. Roles are in `agent/roles/`.
-4. Talk only to Spec.
+3. Start one session and tell it to read `agent/pipeline.md` and `agent/pipeline/state.yaml`, then run select. Stage text is `agent/roles/`.
+4. Reply only to accept or reject the analysis.
 
 Sessions themselves are Pi state, not git. The files they must follow are git.
 

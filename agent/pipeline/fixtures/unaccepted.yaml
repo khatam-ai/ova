@@ -1,0 +1,12 @@
+items:
+  - id: actor-ref
+    kind: leaf
+    priority: high
+    queued: true
+    uses_done: true
+state:
+  ticket: 2
+  change: null
+  stage: analysis
+  verdict: null
+  accepted: false

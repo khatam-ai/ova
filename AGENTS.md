@@ -18,17 +18,15 @@ OpenSpec is the unit of work. One change at a time. Do not write library code un
 
 Before any OpenSpec step, read the matching skill under `.agents/skills/` (`openspec`, `openspec-propose`, `openspec-apply-change`, `openspec-archive-change`, and the others). The CLI is the source of status, not memory.
 
-Library language and purpose are not chosen yet. Do not invent them.
+Ova is an opinionated actor toolkit for the Blood language, modeled on Akka. See `deliberations/README.md`. Agents do not invent Blood's runtime, package names, or layout.
 
 ## Roles
 
-Three sessions, this same folder. They are not in git. On a new machine, start each with `/spec`, `/implement`, or `/review` (`.pi/prompts/`). Role text is `agent/roles/`.
+One conductor session in this folder. The human starts it and tells it to read `agent/pipeline.md` and `agent/pipeline/state.yaml`. Stage text is `agent/roles/<stage>.md`. The conductor spawns every stage as a fresh subagent. The human does not start those stages.
 
-- Spec talks to the human. Writes proposal, specs, design, tasks. No library code.
-- Implement takes one change, does its tasks, runs the checks. Fixes failures. After 3 failed attempts, or a contradiction with the spec, stop and report. No drive-by refactors.
-- Review reads the diff against the spec. Pass, or a gap list. Does not fix forward.
+The human's only required reply is accept or reject on the analysis.
 
-Subagents are helpers inside one session, not roles. Do not spawn `poteto-agent`, Herdr agents, or pi CLI subagents. Those tools are not on this host. Fan out only with this session's own subagents, and only for a bounded read.
+Do not spawn `poteto-agent`, Herdr agents, or pi CLI subagents. Those tools are not on this host. A stage subagent must not spawn the next stage. The conductor does.
 
 ## pstack
 
