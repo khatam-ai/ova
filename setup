@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Start-of-work check for this repo. Idempotent. Safe for a person or an agent.
 # Installs the pinned OpenSpec CLI only when `openspec` is missing.
+# Builds the local Blood toolchain image when that tag is missing.
 # Does not install pi extensions, and does not create Pi Roam sessions.
 set -euo pipefail
 
@@ -31,6 +32,10 @@ required=(
   agent/roles/implement.md
   agent/roles/review.md
   agent/packs/pstack/PIN.md
+  build/images/blood/Dockerfile
+  build/images/blood/SHA256SUMS
+  build/images/blood/tag
+  build/images/blood/build
 )
 
 missing=0
@@ -107,16 +112,38 @@ fi
 
 "$openspec_bin" doctor
 
+image_tag="$(tr -d '[:space:]' < build/images/blood/tag)"
+if command -v podman >/dev/null 2>&1; then
+  engine="podman"
+elif command -v docker >/dev/null 2>&1; then
+  engine="docker"
+else
+  echo "need podman or docker to build $image_tag" >&2
+  exit 1
+fi
+if ! "$engine" image exists "$image_tag" >/dev/null 2>&1; then
+  if [[ "$check_only" -eq 1 ]]; then
+    echo "image $image_tag is missing. run ./setup to build it." >&2
+    exit 1
+  fi
+  chmod +x build/images/blood/build
+  build/images/blood/build
+fi
+if ! "$engine" image exists "$image_tag" >/dev/null 2>&1; then
+  echo "image $image_tag is still missing after build." >&2
+  exit 1
+fi
+
 cat <<EOF
 
-Setup OK. openspec $PIN. harness files present.
+Setup OK. openspec $PIN. image $image_tag. harness files present.
 
 This script does not create Pi Roam sessions. Those are not in git.
 On this machine, in this folder:
 
 1. Open the folder as a Pi Roam project.
-2. Start three sessions and send /spec, /implement, and /review.
-3. Talk only to Spec.
+2. Start one session and tell it to read agent/pipeline.md and agent/pipeline/state.yaml, then run select.
+3. Reply only to accept or reject the analysis.
 
-Role text: agent/roles/. Templates: .pi/prompts/.
+Role text: agent/roles/. Image: build/images/blood/.
 EOF

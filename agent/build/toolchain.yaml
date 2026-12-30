@@ -1,5 +1,5 @@
-image:
+image: localhost/ova-blood:0.0.28
 cache: .blood-cache
-command:
-format:
-analyze:
+command: blood check
+format: blood lint --fix --dry-run
+analyze: blood lint

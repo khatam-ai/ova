@@ -1,0 +1,9 @@
+.blood/
+/smoke
+*.exe
+*.dll
+*.pdb
+*.lib
+*.exp
+*.o
+*.obj

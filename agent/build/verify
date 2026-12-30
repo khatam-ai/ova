@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Print a build plan. Does not run a container."""
+"""Print a build plan, or run the pinned Blood image."""
 
 import argparse
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -35,17 +37,58 @@ def library_dirs():
     return found
 
 
+def engine():
+    if shutil.which("podman"):
+        return "podman"
+    if shutil.which("docker"):
+        return "docker"
+    return ""
+
+
+def run_in_image(pin, argv, work="/src"):
+    tool = engine()
+    if not tool:
+        print("need podman or docker")
+        return 1
+    cache = REPO / pin["cache"]
+    cache.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        tool, "run", "--rm", "--network=none",
+        "-v", f"{REPO}:/src",
+        "-v", f"{cache}:/src/{pin['cache']}",
+        "-w", work,
+        pin["image"],
+        *argv,
+    ]
+    return subprocess.call(cmd)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--print-plan", action="store_true")
     parser.add_argument("--root", default=str(REPO))
     parser.add_argument("--pin", default=str(REPO / "agent" / "build" / "toolchain.yaml"))
     args = parser.parse_args()
-    if not args.print_plan:
-        print("need --print-plan", file=sys.stdout)
-        return 2
-
     pin = load_pin(args.pin)
+    if not args.print_plan:
+        for key in ("image", "command"):
+            if not pin[key]:
+                print(key)
+                return 1
+        steps = [
+            (["blood", "--version"], "/src"),
+            (["blood", "check"], "/src"),
+            (["blood", "lint", "--fix", "--dry-run"], "/src"),
+            (["blood", "lint"], "/src"),
+            (["blood", "test"], "/src"),
+            (["blood", "build"], "/src/build/smoke"),
+        ]
+        for argv, work in steps:
+            code = run_in_image(pin, argv, work)
+            if code != 0:
+                return code
+        return 0
+
     for key in REQUIRED:
         if not pin[key]:
             print(key)

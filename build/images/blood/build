@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Build the local Blood toolchain image. Idempotent only in the sense that a
+# second build replaces the same tag. ./setup calls this when the tag is missing.
+set -euo pipefail
+
+dir="$(cd "$(dirname "$0")" && pwd)"
+tag="$(tr -d '[:space:]' < "$dir/tag")"
+
+if command -v podman >/dev/null 2>&1; then
+  engine="podman"
+elif command -v docker >/dev/null 2>&1; then
+  engine="docker"
+else
+  echo "need podman or docker to build $tag" >&2
+  exit 1
+fi
+
+echo "building $tag with $engine"
+"$engine" build --network=host -t "$tag" -f "$dir/Dockerfile" "$dir"
+"$engine" image inspect "$tag" --format "$tag {{.Digest}}"

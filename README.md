@@ -6,7 +6,7 @@ The agent setup lives in this repo so a clone is enough. Pi Roam reads it. The p
 
 ## On a new machine
 
-1. From this folder, run `./setup`. It checks the harness and installs OpenSpec 2.4.2 if `openspec` is missing. `./setup --check` does not install.
+1. From this folder, run `./setup`. It checks the harness, installs OpenSpec 2.4.2 if `openspec` is missing, and builds the local Blood image if that tag is missing. `./setup --check` does not install or build.
 2. Open this folder as a Pi Roam project.
 3. Start one session and tell it to read `agent/pipeline.md` and `agent/pipeline/state.yaml`, then run select. Stage text is `agent/roles/`.
 4. Reply only to accept or reject the analysis.
