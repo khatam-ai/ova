@@ -1,4 +1,0 @@
-ova-core/
-ova-core-examples/
-ova-docs/actor-ref.md
-openspec/changes/actor-ref/

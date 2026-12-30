@@ -1,5 +1,0 @@
-image: sha256:fixture
-cache: .blood-cache
-command: fixture-compile
-format: fixture-format
-analyze: fixture-analyze
