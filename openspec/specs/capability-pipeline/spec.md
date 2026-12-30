@@ -7,15 +7,15 @@ Selects one library capability at a time and runs it through isolated stages so 
 ## Requirements
 
 ### Requirement: Selection waits when no leaf is eligible
-The conductor SHALL start no stage when the project has no eligible leaf. A leaf is eligible only when its Priority is set, the queue predicate in `agent/pipeline.md` matches, and every capability named in its Uses field is Done. Check: a dry run against a fixture with no eligible leaf writes `stage: waiting` and creates no change directory.
+The conductor SHALL start no stage when the board has no remaining implementation leaf. A remaining leaf is not Done, not a library header, not `unresolved`, not an exclusion, and not labeled `wontfix`. Priority and the queue predicate SHALL NOT decide eligibility. Check: a dry run whose first leaf has unset Priority and an empty predicate writes that ticket and does not write `stage: waiting`.
 
 #### Scenario: Empty queue
-- **WHEN** the conductor asks for the next capability and the fixture has no eligible leaf
+- **WHEN** the conductor asks for the next capability and the fixture has no remaining implementation leaf
 - **THEN** the state file records `stage: waiting` and no directory is created under `openspec/changes/`
 
 #### Scenario: Missing priority
-- **WHEN** a leaf matches the queue predicate and its Uses are Done, but Priority is unset
-- **THEN** the conductor does not select that leaf
+- **WHEN** the first remaining leaf has unset Priority and the predicate slot is empty
+- **THEN** the conductor selects that leaf and does not record `stage: waiting`
 
 ### Requirement: Selection skips non-leaves
 The conductor SHALL NOT open a change for a library header, an unresolved record, an exclusion, or an item labeled `wontfix`. Check: a fixture containing only those items yields `stage: waiting`.
@@ -62,3 +62,10 @@ A capability change SHALL NOT contain the code layout, doc-generation steps, or 
 #### Scenario: Layout stays in the living track
 - **WHEN** a capability change is proposed
 - **THEN** its design does not state a directory layout, and the implement task points at `agent/standards/`
+
+### Requirement: Selection follows board order
+The conductor SHALL select the first remaining implementation leaf in project item order. It SHALL NOT skip that leaf because a later leaf has Priority set. Check: a fixture ordered `actor-ref` then `actor-path`, both Todo, selects `actor-ref`.
+
+#### Scenario: First child of the first parent
+- **WHEN** the fixture order is `ova-core`, then `actor-ref`, then `actor-path`, and both children are Todo
+- **THEN** the dry run selects `actor-ref` and does not select `actor-path`

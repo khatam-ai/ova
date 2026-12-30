@@ -44,14 +44,13 @@ def parse(text):
     return items, state
 
 
-def eligible(item):
+def remaining(item):
     if item.get("kind") != "leaf":
         return False
-    if item.get("priority", "null") in ("", "null", "None"):
+    if item.get("status", "Todo") == "Done":
         return False
-    if item.get("uses_done", "false") != "true":
-        return False
-    if item.get("queued", "false") != "true":
+    labels = item.get("labels", "")
+    if "wontfix" in labels:
         return False
     return True
 
@@ -82,9 +81,8 @@ def main():
         emit(state)
         return 0
 
-    # The queue predicate in agent/pipeline.md is empty, so no leaf is eligible.
-    predicate = ""
-    if not predicate or not any(eligible(item) for item in items):
+    chosen = next((item for item in items if remaining(item)), None)
+    if chosen is None:
         state["ticket"] = "null"
         state["change"] = "null"
         state["stage"] = "waiting"
@@ -92,8 +90,12 @@ def main():
         emit(state)
         return 0
 
-    print("selection of an eligible leaf is not implemented while the predicate is empty", file=sys.stderr)
-    return 2
+    state["ticket"] = chosen.get("id", "null")
+    state["change"] = "null"
+    state["stage"] = "analysis"
+    state["verdict"] = "null"
+    emit(state)
+    return 0
 
 
 if __name__ == "__main__":

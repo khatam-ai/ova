@@ -1,6 +1,6 @@
 # Capability pipeline
 
-The conductor spawns every stage. A stage is a fresh subagent. It does not fork the conductor transcript. An empty queue predicate means wait.
+The conductor spawns every stage. A stage is a fresh subagent. It does not fork the conductor transcript. Select takes the first remaining leaf in project order. It does not require Priority.
 
 ## Queue predicate
 
@@ -8,7 +8,7 @@ The conductor spawns every stage. A stage is a fresh subagent. It does not fork 
 queue predicate:
 ```
 
-The slot above is empty until the human writes the mark that means queued for implementation. Selection waits while it is empty.
+The slot above is unused. Project order is the queue.
 
 ## Stage table
 
